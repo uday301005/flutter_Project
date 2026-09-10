@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isCallParticipant(data) {
+      return signedIn() && (
+        request.auth.uid == data.callerId ||
+        request.auth.uid == data.receiverId
+      );
+    }
+
+    function isValidCall(data) {
+      return data.callerId is string &&
+        data.receiverId is string &&
+        data.callId is string &&
+        data.callerId != data.receiverId &&
+        (
+          request.auth.uid == data.callerId ||
+          request.auth.uid == data.receiverId
+        ) &&
+        data.participantIds is list &&
+        data.participantIds.size() == 2 &&
+        data.participantIds[0] == data.callerId &&
+        data.participantIds[1] == data.receiverId;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isSelf(uid);
+      allow delete: if false;
+    }
+
+    match /calls/{callId} {
+      allow create: if signedIn() &&
+        isValidCall(request.resource.data) &&
+        (
+          request.resource.data.callerId == request.auth.uid ||
+          request.resource.data.receiverId == request.auth.uid
+        );
+
+      allow read: if isCallParticipant(resource.data);
+
+      allow update: if signedIn() &&
+        isCallParticipant(resource.data) &&
+        request.resource.data.callId == resource.data.callId &&
+        request.resource.data.callerId == resource.data.callerId &&
+        request.resource.data.receiverId == resource.data.receiverId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'endedAt', 'duration', 'missed'
+        ]) &&
+        request.resource.data.status is string;
+
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "291495265120",
+    "project_id": "mastercall-98aba",
+    "storage_bucket": "mastercall-98aba.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:291495265120:android:7b08bb084201a418539405",
+        "android_client_info": {
+          "package_name": "com.example.master_call"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyClXVkczlY5PIB2jpxdjdRXBtz3-1US_Uo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
